@@ -17,7 +17,11 @@ fi
 version=${tag#shell-v}
 gh release create "$tag" dist/* --repo "$repo" --verify-tag --draft \
   --title "Orqella Focus $version" \
-  --notes "Independent module-page shell for Orqella. Source: https://github.com/$repo/tree/$GITHUB_SHA"
+  --notes "Open a module directly, choose which machine runs it, and save a startup page per client. Terminal tabs can stay connected to different machines.
+
+[Installation and user guide](https://github.com/$repo/blob/$GITHUB_SHA/README.md#install-focus-on-a-hub) · [Publisher key](https://github.com/$repo/blob/$GITHUB_SHA/focus.pub)
+
+The page picker works with Core 0.27.2. Direct shortcuts require Core 0.27.3 or newer. For **Open in Focus**, install Dashboard 0.8.5 or newer. For Desktop links, use Desktop 0.6.1 or newer."
 id=$(gh release view "$tag" --repo "$repo" --json databaseId,isDraft --jq 'select(.isDraft) | .databaseId')
 [[ $id =~ ^[0-9]+$ ]]
 endpoint="repos/$repo/releases/$id"

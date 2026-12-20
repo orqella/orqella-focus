@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# The daemon is a signed release. The unreleased Kit has its own reviewed
-# source commit and reproducible archive digest, independent of the daemon.
+# Authenticate each download independently before extracting it.
 set -euo pipefail
 work=$(realpath "$1")
 kit=$(jq -er .kit release.json)
@@ -21,8 +20,16 @@ git init --quiet "$work/core"
 git -C "$work/core" fetch --quiet --depth=1 --no-tags https://github.com/orqella/orqella.git "$commit"
 git -C "$work/core" checkout --quiet --detach "$commit"
 test "$(git -C "$work/core" rev-parse HEAD)" = "$commit"
-sh "$work/core/shell-kit/archive.sh" "$work/downloads"
-printf '%s  %s\n' "$(jq -er .kit_sha256 release.json)" "$work/downloads/$archive" | sha256sum -c -
+gh release download "shell-kit-v$kit" --repo orqella/orqella --dir "$work/downloads" \
+  -p "$archive" -p "$archive.sha256" -p "$archive.sha256.minisig"
+key="$PWD/orqella-update.pub"
+digest=$(jq -er .kit_sha256 release.json)
+(
+  cd "$work/downloads"
+  test "$(minisign -VHQ -p "$key" -m "$archive.sha256" -x "$archive.sha256.minisig")" = "Orqella Shell Kit $kit"
+  printf '%s  %s\n' "$digest" "$archive" | cmp - "$archive.sha256"
+  sha256sum "$archive" | cmp - "$archive.sha256"
+)
 mkdir "$work/kit"
 tar -xzf "$work/downloads/$archive" -C "$work/kit"
 cp -R "$work/core/tests/fixtures/connect-v1" "$work/site"

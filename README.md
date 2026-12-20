@@ -160,21 +160,21 @@ once** on an installed official version. Recovery works independently of Focus.
 
 ## Install Focus on a hub
 
-Focus 0.1.0 is a **release candidate**. Install it on a test hub that already
-runs [Orqella](https://orqella.io/getting-started/). The hub must serve a
+Install [Focus 0.1.0](https://github.com/orqella/orqella-focus/releases/tag/shell-v0.1.0)
+on the computer running [Orqella](https://orqella.io/getting-started/). The hub must serve a
 dashboard. Other machines supplying modules can run `orqella serve --no-dashboard`;
 they don’t need Focus installed.
 
-1. Download **focus-candidate** from a successful [Focus bundle workflow](https://github.com/orqella/orqella-focus/actions/workflows/release.yml)
-   or [build the candidate](#build-and-verify). If you downloaded a ZIP,
-   extract it but leave `orqella-shell-0.1.0.tar.gz` compressed.
-2. Check the `.tar.gz` file’s SHA-256 against `archive_sha256` in
-   [release.json](release.json) for that build. In **Shells and recovery →
-   Install a local shell**, select the `.tar.gz` file.
-3. Check **Orqella Focus**, product ID `io.orqella.focus` and the version.
-   This local archive is unsigned. Review the Connect report and confirm only
-   if you trust the dashboard to share the Connect origin with other hubs.
-4. Choose **Approve and install**, then [try Focus once](#quick-start).
+1. Save [focus.pub](https://raw.githubusercontent.com/orqella/orqella-focus/shell-v0.1.0/focus.pub).
+   Verify the file’s SHA-256 with the publisher through a trusted channel.
+   The expected fingerprint is `a5be80f82f6bcbc5e15c6929c2fa16594569971a884758a35ad10d31d2853e42`.
+2. In **Shells and recovery → Install from a signed source**, enter:
+   - **Product ID:** `io.orqella.focus`
+   - **GitHub owner/repository:** `orqella/orqella-focus`
+   - **Minisign public key:** the second line of `focus.pub`, not the file fingerprint.
+3. Choose **Check signature and review**. Confirm the source, key, version,
+   supported clients and Connect report.
+4. Choose **Approve publisher and install**, then [try Focus once](#quick-start).
    Installation alone leaves the current dashboard selected.
 
 Focus has full dashboard access. Each module still runs in its own sandbox
@@ -183,25 +183,27 @@ with its own permissions. Use public Connect only with mutually trusted code.
 <details>
 <summary>Install from the command line instead</summary>
 
-From the repository directory on the hub, request a review:
+On the hub, run these commands from the directory where you saved `focus.pub`:
 
 ```sh
-orqella shell install dist/orqella-shell-0.1.0.tar.gz
+set -e
+printf '%s  focus.pub\n' a5be80f82f6bcbc5e15c6929c2fa16594569971a884758a35ad10d31d2853e42 | sha256sum -c -
+orqella shell publisher io.orqella.focus orqella/orqella-focus "$(sed -n '2p' focus.pub)"
 ```
 
-After checking the same details, repeat the command with the `--approve`
-and `--reviewed-connect` values printed by Orqella. Neither value is the
-downloaded file’s SHA-256.
+After reviewing the same details, repeat the last command with `--approve DIGEST`
+using the digest printed by Orqella. Automatic updates are a separate choice
+in **Shells and recovery**.
 
 </details>
 
 ### Compatibility
 
 The base package works with Core 0.27.2 (HTTP 1.1, adapter/SDK/broker 1).
-Focus shortcuts and recognizing the same local installation after a restart
-require the [Core and Desktop changes](https://github.com/orqella/orqella/commit/b15131f76ee9f70248e8490cb374d0109d10b56d).
-Older hubs treat a reload as a fresh visit. The official dashboard 0.8.5
-candidate checks for `shell.focus` before offering **Open in Focus**.
+Use Core 0.27.3 or later for Focus shortcuts and for recognizing the same
+local installation after a restart. Older hubs treat a reload as a fresh
+visit. Desktop links require Desktop 0.6.1 or later. **Open in Focus**
+requires the separately installed official dashboard 0.8.5 or later.
 
 Mobile clients with `pagePreference` keep the startup choice for the Serve
 address, hub ID and Focus installation across connection changes. Other
@@ -225,11 +227,10 @@ bash scripts/candidate.sh "$work"
 bash tests/release.sh
 ```
 
-[Release pins](release.json) distinguish the signed 0.27.2 daemon from the
-reviewed source snapshot of **Shell Kit 0.1.9**. The Kit is not a published
-release. `inputs.sh` checks the official SLH-DSA inventory and daemon archive,
-checks out the exact Kit commit, builds its deterministic archive, verifies
-its SHA-256 and checks the Connect fixture. The seven `web/runtime/` files
+[Release pins](release.json) identify the signed 0.27.2 daemon and
+**Shell Kit 0.1.9**. `inputs.sh` verifies both downloads with the official
+SLH-DSA key and checks the Connect fixture from the pinned Kit commit.
+The seven `web/runtime/` files
 are byte-for-byte copies from that archive, under [MIT](LICENSE) (see
 [NOTICE](NOTICE)). `web/instance-tabs.js` adapts the MIT-licensed
 [official tab host](https://github.com/orqella/orqella-shell/tree/7810963eb10e0fd3ca825464cef1919aad82a866).
@@ -268,15 +269,5 @@ four draft assets and checks their exact inventory, bytes and signature before
 promotion. Investigate a failed draft; never reuse it or move a tag.
 `tests/release.sh` uses throwaway keys and a local release simulator.
 
-Once a signed release is available from the repository, verify the
-[publisher key](focus.pub) fingerprint through a trusted channel, then review:
-
-```sh
-set -e
-printf '%s  focus.pub\n' a5be80f82f6bcbc5e15c6929c2fa16594569971a884758a35ad10d31d2853e42 | sha256sum -c -
-orqella shell publisher io.orqella.focus orqella/orqella-focus "$(sed -n '2p' focus.pub)"
-```
-
-Repeat with `--approve DIGEST` for the reviewed release. The official update
-key authenticates build inputs only. Automatic installation of future releases
-is a separate choice in recovery.
+The official update key authenticates build inputs only. Focus releases
+use the dedicated [Focus publisher key](focus.pub).
