@@ -1,0 +1,86 @@
+name: Focus bundle
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    tags: ["shell-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: focus-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: Get authenticated public inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source scripts/ci-minisign.sh
+          mkdir "$RUNNER_TEMP/inputs"
+          bash scripts/inputs.sh "$RUNNER_TEMP/inputs"
+      - name: Check shared-origin Connect and all declared clients
+        run: |
+          set -euo pipefail
+          version=$(jq -er .playwright release.json)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --save-exact "playwright@$version"
+          npm audit --prefix "$RUNNER_TEMP/browser" --audit-level=high
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright/index.mjs"
+          bash scripts/candidate.sh "$RUNNER_TEMP/inputs"
+          bash tests/release.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: focus-matrix
+          path: build/matrix.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: focus-candidate
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    if: github.repository == 'orqella/orqella-focus' && github.event_name == 'push' && github.ref_type == 'tag' && github.ref_protected
+    needs: candidate
+    runs-on: ubuntu-24.04
+    environment: focus-signing
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: focus-candidate
+          path: dist
+      - name: Recheck tagged bytes and dedicated public key
+        run: |
+          set -euo pipefail
+          source scripts/ci-minisign.sh
+          test -s focus.pub
+          bash scripts/verify.sh "$GITHUB_REF_NAME" dist candidate
+      - name: Sign the verified manifest
+        env:
+          FOCUS_MINISIGN_KEY_B64: ${{ secrets.FOCUS_MINISIGN_KEY_B64 }}
+          FOCUS_MINISIGN_PASSWORD: ${{ secrets.FOCUS_MINISIGN_PASSWORD }}
+        run: bash scripts/sign.sh "$GITHUB_REF_NAME"
+      - name: Verify the downloaded draft and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish.sh

@@ -1,0 +1,70 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font-sans, system-ui);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+header, .row, nav, button, .instance-bar, .instance-strip, .instance-tab {
+  display: flex; align-items: center; gap: .5rem;
+}
+.row, nav { flex-wrap: wrap; }
+header { flex: none; padding: 3px 8px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: .83rem; }
+header svg { fill: none; stroke: var(--accent); stroke-width: 2; flex: none; }
+#title, #status, .instance-pick bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#menu, #status { min-width: 0; }
+header button:not(#menu) { flex: none; }
+#rescue { margin-left: auto; }
+main, .surface { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+iframe { border: 0; width: 100%; min-height: 0; flex: 1; }
+#problem { margin: auto; padding: 1.5rem; max-width: 38rem; overflow: auto; }
+#problem:not([hidden]) + main { display: none; }
+h1 { margin: 0; flex: 1; font-size: 1.25rem; letter-spacing: -.025em; }
+p, small, .muted, #startup, #progress, #status { color: var(--muted); }
+p { margin: .45rem 0 1rem; }
+small { font-size: .8rem; }
+button, input, select { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: .55rem; background: var(--bg); padding: .52rem .75rem; }
+input:not([type=checkbox]), select { width: 100%; font-size: 1rem; }
+button, a { cursor: pointer; touch-action: manipulation; }
+button { justify-content: center; min-width: 0; overflow-wrap: anywhere; }
+button:hover:not(:disabled), .active, button[aria-expanded=true] { background: var(--bg-soft); border-color: var(--accent); }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); text-underline-offset: .2em; }
+#menu { padding: .28rem .45rem; background: transparent; border-color: transparent; }
+dialog {
+  color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem;
+  width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 1.25rem; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; box-shadow: 0 22px 90px #0004;
+}
+dialog::backdrop { background: #0007; }
+dialog .row:not(:empty) { margin: .5rem 0; }
+#dismiss { font-size: 1.3rem; padding: .2rem .72rem; }
+#list, .folders { margin: .65rem 0; display: grid; gap: .35rem; max-height: 44dvh; padding: .2rem; overflow: auto; }
+#list button, #machines button, .folders button, .instance-menu button { width: 100%; text-align: left; justify-content: space-between; }
+#list button { padding: .8rem; }
+#list button small { text-align: right; }
+#list .members { margin: .4rem 0 .6rem 1rem; display: grid; gap: .35rem; }
+#machines:empty, #progress:empty { display: none; }
+#progress { margin: .65rem 0; }
+nav { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); justify-content: space-between; }
+#startup, #progress, nav, #device, #selection { font-size: .88rem; }
+form label { display: block; margin-bottom: 1rem; }
+form label small { display: block; margin-top: .25rem; }
+.settings { padding: 1rem; overflow: auto; max-height: 42dvh; }
+.settings + iframe { min-height: 14rem; }
+.instance-bar { padding: .25rem; font-size: .83rem; }
+.instance-strip { overflow-x: auto; flex: 1; }
+.instance-tab { flex: none; border: 1px solid var(--line); border-radius: .5rem; gap: 0; }
+.instance-tab.active { border-color: var(--accent); }
+.instance-tab button { background: transparent; border: 0; }
+.instance-pick bdi { max-width: 10rem; }
+.instance-menu { margin: .4rem; left: auto; bottom: auto; width: min(20rem, 90vw); }
+.instance-menu button { margin-top: .45rem; }
+@media (pointer: coarse) { button { min-height: 44px; } }
+@media (max-width: 540px) {
+  dialog { padding: .9rem; }
+  header { flex-wrap: wrap; }
+  header #status:not(:empty) { order: 2; width: 100%; white-space: normal; }
+  #menu { flex: 1; justify-content: start; }
+}

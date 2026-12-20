@@ -1,0 +1,6 @@
+{
+  "recovery": [{"click":"#switcher a[href*='/__orqella/recovery']"}],
+  "remote": [{"click":"button[data-page=sample][aria-expanded=false]"},{"click":"button[data-node=peer]"}],
+  "settings": [{"click":"button[data-page=sample][aria-expanded=false]"},{"click":"button[data-node=local]"},{"click":"#menu"},{"button":"Module settings"}],
+  "appsReturn": [{"button":"Reopen module"}]
+}

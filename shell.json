@@ -1,0 +1,15 @@
+{
+  "product": {
+    "id": "io.orqella.focus",
+    "name": "Orqella Focus",
+    "profiles": ["core", "modules", "remote", "settings", "apps", "connect-shared-origin"],
+    "clients": ["browser", "desktop", "android", "ios", "connect"],
+    "adapter": 1,
+    "sdk": 1,
+    "broker": 1
+  },
+  "version": "0.1.0",
+  "build": { "builder": "Orqella Focus", "kit": "0.1.9" },
+  "api_min": "1.1",
+  "api_max": "1.1"
+}
