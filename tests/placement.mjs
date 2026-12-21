@@ -76,12 +76,20 @@ test("chooser, node-only peer, restart, changed grants and independent profiles"
   await hub.unlock(page, "/");
   await sample(page, 1);
   t.diagnostic("Verified remote reload, local startup after daemon restart and no fallback on invalid hints");
+  const bookmark = page.url();
+  assert.equal(new URL(bookmark).searchParams.get("focusNode"), "local");
+  // Change access while this tab isn't watching. Its stored binding must
+  // survive the chooser even when the address contains a complete intent.
+  await page.goto("about:blank");
   const path = hub.origin + "/api/v1/nodes/local/modules";
   const current = (await (await page.request.get(path, { headers })).json()).find(m => m.id === "sample");
   const granted = await page.request.post(path + "/sample/permissions/reviewed", { headers, data: {
     permission_revision: current.permission_revision, permissions: [], sandbox_acknowledged: true,
   } });
   assert.ok(granted.ok());
+  await page.goto(bookmark);
+  await page.getByText(/Installation, publisher or permissions changed/).waitFor();
+  assert.equal(await page.locator("iframe").count(), 0);
   await goto("/");
   await page.getByText(/Installation, publisher or permissions changed/).waitFor();
   assert.equal(await page.locator("iframe").count(), 0);
@@ -195,6 +203,8 @@ test("closing a pending sign-in cancels delivery; reload and session loss never 
     void orqella.call("app.open", { mount: "demo", handoff: "/one-time", path: "/private" }).catch(() => {});
   });
   const response = await waiting;
+  assert.equal(new URL(page.url()).search, "");
+  await page.locator("#shortcuts").waitFor({ state: "hidden" });
   page.once("dialog", dialog => dialog.accept());
   await page.locator("#closeApp").click();
   await page.getByText("Application closed").waitFor();
@@ -280,12 +290,21 @@ test("Connect binds the page, SDK and recovery to one live tab", {
         await sample(shell, 2);
         assert.equal(page.url(), url.href);
         assert.notEqual(await shell.locator("body").evaluate(() => OrqellaClient.transportId), transport);
+        url.searchParams.set("hub", "https://studio:11443");
+        await page.goto(url.href);
+        await sample(shell, 2);
+        assert.equal(page.url(), url.href);
+        await shell.locator("body").evaluate(() => {
+          parent.previousTarget = OrqellaClient.setFocusTarget;
+        });
       }
       await shell.locator("#menu").click();
       const link = shell.locator("#switcher a[href*='/__orqella/recovery']");
       link.page().once("dialog", dialog => dialog.accept());
       await link.click();
       await shell.locator("#products").waitFor();
+      if (bookmarks) assert.equal(await page.evaluate(() =>
+        window.previousTarget({ hub: "studio", node: "local", module: "sample" })), null);
       assert.equal(new URL(page.url()).search, "");
     },
   });
