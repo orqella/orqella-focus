@@ -14,7 +14,12 @@ header svg { fill: none; stroke: var(--accent); stroke-width: 2; flex: none; }
 #title, #status, .instance-pick bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #menu, #status { min-width: 0; }
 header button:not(#menu) { flex: none; }
-#rescue { margin-left: auto; }
+#rescue, #shortcuts { margin-left: auto; }
+#shortcuts { padding: .28rem .45rem; }
+#shortcuts:not([hidden]) + #rescue { margin-left: 0; }
+#options input { min-width: 0; flex: 1; font: .85rem var(--font-mono, monospace); }
+#options label { display: block; font-weight: 600; margin-top: 1rem; }
+#linkStatus:empty { display: none; }
 main, .surface { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 iframe { border: 0; width: 100%; min-height: 0; flex: 1; }
 #problem { margin: auto; padding: 1.5rem; max-width: 38rem; overflow: auto; }
@@ -39,7 +44,7 @@ dialog {
 }
 dialog::backdrop { background: #0007; }
 dialog .row:not(:empty) { margin: .5rem 0; }
-#dismiss { font-size: 1.3rem; padding: .2rem .72rem; }
+#dismiss, #closeLinks { font-size: 1.3rem; padding: .2rem .72rem; }
 #list, .folders { margin: .65rem 0; display: grid; gap: .35rem; max-height: 44dvh; padding: .2rem; overflow: auto; }
 #list button, #machines button, .folders button, .instance-menu button { width: 100%; text-align: left; justify-content: space-between; }
 #list button { padding: .8rem; }

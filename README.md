@@ -110,6 +110,18 @@ See the [Mobile guide](https://github.com/orqella/mobile#add-a-dashboard-module-
 ## Shortcuts
 
 A Focus shortcut opens a page **once** without replacing your startup choice.
+Select the machine tab you want and check the title. Use **Shortcuts** in
+the top bar:
+
+- **Browser and Connect:** Press **Ctrl+D** (**⌘D** on Mac) to bookmark
+  the current address, or choose **Copy link**. The address changes when
+  you switch machines. A saved bookmark stays on the original machine.
+- **Desktop:** Choose **Create desktop shortcut** and confirm the location.
+  On Linux you can also choose **Add to app launcher**. Keep the same hub
+  selected when you use the shortcut.
+- **Copy Desktop link** gives you the same destination for a launcher.
+  If this is the only option in Desktop, update the client.
+
 On a hub with Focus shortcut support, run:
 
 ```sh
@@ -118,9 +130,7 @@ orqella open --focus terminal --node studio
 orqella open --focus terminal --node studio --no-open
 ```
 
-The last command prints a bookmark you can save on the hub. Use the printed
-link rather than copying the address bar after the page opens: Focus removes
-the launch details once it reads them.
+The last command prints a bookmark without creating a session.
 
 For these examples, `desk` is the hub ID and `studio` is the machine ID as
 seen by that hub. Replace both with your IDs, not the display names.
@@ -160,7 +170,7 @@ once** on an installed official version. Recovery works independently of Focus.
 
 ## Install Focus on a hub
 
-Install [Focus 0.1.0](https://github.com/orqella/orqella-focus/releases/tag/shell-v0.1.0)
+Install [Focus](https://github.com/orqella/orqella-focus/releases)
 on the computer running [Orqella](https://orqella.io/getting-started/). The hub must serve a
 dashboard. Other machines supplying modules can run `orqella serve --no-dashboard`;
 they don’t need Focus installed.
@@ -202,7 +212,8 @@ in **Shells and recovery**.
 The base package works with Core 0.27.2 (HTTP 1.1, adapter/SDK/broker 1).
 Use Core 0.27.3 or later for Focus shortcuts and for recognizing the same
 local installation after a restart. Older hubs treat a reload as a fresh
-visit. Desktop links require Desktop 0.6.1 or later. **Open in Focus**
+visit. Desktop links require Desktop 0.6.1 or later (0.6.2 on Windows).
+Creating shortcuts requires Desktop 0.7.0 or later. **Open in Focus**
 requires the separately installed official dashboard 0.8.5 or later.
 
 Mobile clients with `pagePreference` keep the startup choice for the Serve
@@ -227,8 +238,8 @@ bash scripts/candidate.sh "$work"
 bash tests/release.sh
 ```
 
-[Release pins](release.json) identify the signed 0.27.2 daemon and
-**Shell Kit 0.1.9**. `inputs.sh` verifies both downloads with the official
+[Release pins](release.json) identify the signed 0.28.0 daemon and
+**Shell Kit 0.1.10**. `inputs.sh` verifies both downloads with the official
 SLH-DSA key and checks the Connect fixture from the pinned Kit commit.
 The seven `web/runtime/` files
 are byte-for-byte copies from that archive, under [MIT](LICENSE) (see

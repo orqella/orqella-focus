@@ -17,7 +17,7 @@ fi
 version=${tag#shell-v}
 gh release create "$tag" dist/* --repo "$repo" --verify-tag --draft \
   --title "Orqella Focus $version" \
-  --notes "Open a module directly, choose which machine runs it, and save a startup page per client. Terminal tabs can stay connected to different machines.
+  --notes "Bookmark the current module and machine directly from your browser or Connect. Choose **Shortcuts** to copy a reusable link or create a native launcher with Desktop 0.7.0 or newer. Shortcuts open the module's main page without changing your startup choice.
 
 [Installation and user guide](https://github.com/$repo/blob/$GITHUB_SHA/README.md#install-focus-on-a-hub) · [Publisher key](https://github.com/$repo/blob/$GITHUB_SHA/focus.pub)
 

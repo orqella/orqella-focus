@@ -4,6 +4,16 @@ export const valid = value => typeof value === "string" && identifier.test(value
 export const eligible = (module, node) => module.enabled && module.has_page &&
   (module.remote_node || "local") === node && (node === "local" || module.node_scope !== "hub");
 
+export function shortcutLinks({ hub, module, node }, browserOrigin) {
+  if (![hub, module, node].every(valid)) return null;
+  const desktop = `orqella://module/${module}?hub=${hub}&node=${node}`;
+  if (!browserOrigin) return { desktop };
+  const url = new URL("/", browserOrigin);
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
+  url.search = new URLSearchParams({ focus: module, focusNode: node, focusHub: hub });
+  return { desktop, browser: url.href };
+}
+
 // An entry is a hint, never authority. Consume only our own fields.
 export function takeIntent(url, hub) {
   const params = url.searchParams;

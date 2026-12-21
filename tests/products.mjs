@@ -74,9 +74,14 @@ test("Terminal, Files and System in two independent installations", { timeout: 1
   await page.getByRole("tab").nth(1).waitFor();
   await page.waitForFunction(() => document.querySelector("#title").textContent.includes("Peer"));
   assert.equal(await current(), "studio");
+  assert.equal(new URL(page.url()).searchParams.get("focusNode"), "studio");
+  await page.locator("#shortcuts").click();
+  assert.equal(await page.locator("#desktopLink").inputValue(), "orqella://module/terminal?hub=desk&node=studio");
+  await page.keyboard.press("Escape");
   await view.locator(".xterm").waitFor();
   await page.getByRole("tab").first().click();
   assert.equal(await current(), "local");
+  assert.equal(new URL(page.url()).searchParams.get("focusNode"), "local");
   await page.getByRole("tab").nth(1).click();
   assert.equal(await current(), "studio");
   await page.locator("#menu").click();
@@ -97,6 +102,7 @@ test("Terminal, Files and System in two independent installations", { timeout: 1
   assert.ok((await page.request.post(`${remote}/terminal/disable`, { headers, data: {} })).ok());
   await page.getByText(/Select a tab to continue/).waitFor();
   assert.equal(await page.locator("main iframe:visible").count(), 0);
+  assert.equal(new URL(page.url()).search, "");
   assert.equal(sockets.size, 1);
   await page.getByRole("tab").click();
   assert.equal(await current(), "local");

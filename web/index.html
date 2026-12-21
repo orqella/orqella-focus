@@ -20,6 +20,10 @@
     <button id="return" hidden>Back to page</button>
     <span id="status" role="status">Checking access…</span>
     <button id="update" hidden></button>
+    <button id="shortcuts" hidden aria-haspopup="dialog" aria-controls="links" title="Bookmarks and shortcuts">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+      Shortcuts
+    </button>
     <a id="rescue" href="/__orqella/recovery">Recovery</a>
   </header>
   <section id="problem" hidden>
@@ -29,6 +33,15 @@
     <nav><a href="/__orqella/ui/embedded">Open official UI once</a><a href="/__orqella/recovery">Shells and recovery</a></nav>
   </section>
   <main></main>
+  <dialog id="links" aria-labelledby="linksTitle">
+    <div class="row">
+      <h1 id="linksTitle">Bookmarks and shortcuts</h1>
+      <button id="closeLinks" aria-label="Close shortcuts">×</button>
+    </div>
+    <p id="destination"></p>
+    <div id="options"></div>
+    <p id="linkStatus" role="status"></p>
+  </dialog>
   <dialog id="switcher" aria-labelledby="heading">
     <div class="row">
       <h1 id="heading">Open a page</h1>

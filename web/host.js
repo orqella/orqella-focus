@@ -5,7 +5,7 @@ import { $, add, button, external, folderPicker, message, settings } from "./con
 
 // There is one owner per mounted page. A settings visit hides the page but
 // does not tear down its document, editor, instance tabs or sockets.
-export function createHost(hub, info, { navigate, wake, nodeFor, resolveTarget, title, failed, remember, pick }) {
+export function createHost(hub, info, { navigate, wake, nodeFor, resolveTarget, title, failed, remember, pick, shortcuts }) {
   const main = document.querySelector("main");
   const adapter = hub.adapter;
   const theme = { ...info.themes.find(t => t.id === info.config.theme), stamp: info.theme_stamp };
@@ -154,9 +154,9 @@ export function createHost(hub, info, { navigate, wake, nodeFor, resolveTarget, 
           owner.active = id;
           owner.activePaused = !!paused;
           owner.activeRecord = target ? record : owner.record;
+          if (visible() === owner) title(owner, false);
           if (!application && owner.activeRecord) remember({ record: owner.activeRecord }, paused ? "private" : "page");
           else if (!application) remember({}, "page");
-          if (visible() === owner) title(owner, false);
         },
       });
     }, { signal });
@@ -226,10 +226,14 @@ export function createHost(hub, info, { navigate, wake, nodeFor, resolveTarget, 
         if (event.type === "scroll") pull(event.atTop);
         if (event.type === "paused") {
           owner.paused = true;
+          shortcuts(null);
           message(`${node.name} disconnected. Keeping the page open.`);
         }
         if (["ready", "resumed"].includes(event.type)) {
           owner.paused = false;
+          if (event.type === "resumed" && !editing && !application && !owner.activePaused && path === "/") {
+            shortcuts(owner.active ? owner.activeRecord : owner.record);
+          }
           if (!application) message("");
         }
         if (["replaced", "unavailable", "closed", "timeout", "error"].includes(event.type)) {

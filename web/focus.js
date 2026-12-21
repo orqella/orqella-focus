@@ -4,13 +4,15 @@ import { $, button, enroll, message } from "./controls.js";
 import { bind, eligible, readTarget, takeIntent, valid } from "./targets.js";
 import { createPicker } from "./picker.js";
 import { createHost } from "./host.js";
+import { createShortcuts } from "./shortcuts.js";
 
-let info, host, picker, preferences, tab, pending, stopWatching, startup;
+let info, host, picker, preferences, tab, pending, stopWatching, startup, shortcuts;
 let devices = new Map();
 const lifetime = new AbortController();
 const hub = createSession({ onState({ phase, code }) {
   if (phase === "reconnecting") message("Checking connection…");
   if (["locked", "closed", "incompatible"].includes(phase)) {
+    if (phase !== "closed") shortcuts?.(null);
     stop();
     if (phase !== "closed") {
       problem("Open Orqella again", code === "dashboard_disabled" ? "Dashboard serving is disabled here."
@@ -59,6 +61,7 @@ function remember(page, kind) {
   // If continuity is unavailable, reload must not drop a remote user at
   // the startup machine's prompt. Store only the instruction to ask.
   tab.setItem("return", page?.record ? JSON.stringify({ ...page.record, kind }) : "picker");
+  shortcuts(kind === "page" ? page?.record : null);
 }
 function failed(owner, { type, withdrawal }) {
   if (lifetime.signal.aborted) return;
@@ -68,6 +71,7 @@ function failed(owner, { type, withdrawal }) {
     return;
   }
   if (type === "timeout" || type === "error") {
+    shortcuts(null);
     message("Page not responding. Open the menu to retry or choose another page.");
     return;
   }
@@ -282,8 +286,9 @@ async function start() {
   tab = createPreferences({ ...scope, area: "session" });
   rememberNodes(machineLabels([{ ...info.node, online: true, local: true }]));
   picker = createPicker(hub, open, wake, rememberNodes, () => pending?.abort());
+  shortcuts = createShortcuts(adapter, info, resolve);
   host = createHost(hub, info, { navigate: open, wake: verifiedWake, nodeFor: id => devices.get(id),
-    resolveTarget: resolve,
+    resolveTarget: resolve, shortcuts,
     title: setTitle, failed, remember, pick: showMenu });
   $("hub").textContent = `Connected to ${info.node.name}`;
   $("menu").disabled = false;
@@ -309,10 +314,14 @@ async function start() {
     catch { startup = undefined; message("Startup preference unavailable. Reconnect to change it."); }
   } else startup = preferences.getItem("startup");
   lifetime.signal.throwIfAborted();
-  const last = reload ? tab.getItem("return") : null;
-  if (!intent && last === "picker") return showMenu();
+  const last = tab.getItem("return");
+  if (!intent && reload && last === "picker") return showMenu();
   const previous = readTarget(last);
-  const requested = intent || previous || readTarget(startup);
+  // A bookmark in the address bar passes through the chooser again on
+  // reload. Retain this tab's installation check only for that exact page.
+  const samePage = intent && !intent.invalid && previous?.kind === "page" &&
+    previous.module === intent.module && previous.node === intent.node;
+  const requested = samePage ? previous : intent || (reload && previous) || readTarget(startup);
   remember();
   if (!requested) return showMenu();
   if (requested.invalid) return problem("Invalid page request", "Check the hub, machine and module, or choose another page.");

@@ -1,12 +1,12 @@
 {
-  "version": "0.1.0",
-  "daemon": "0.27.2",
-  "core_commit": "125c4ac7011e1ed47badb1d1dfb5efc6b0dbb568",
-  "connect": "8a3ed7efd362ca55e597f3a186f3a472d8ff8bc2",
-  "kit": "0.1.9",
-  "kit_commit": "3436e96b87c8991b9d094951e49cc643c9199c23",
-  "kit_sha256": "6d332092a8054db5efc85b4d2ce42e45f92baaa821fb562bd37b722a254daa6f",
+  "version": "0.2.0",
+  "daemon": "0.28.0",
+  "core_commit": "57e15467c5f941c0609ceffc101370d69a9a70fe",
+  "connect": "5e095194b4febd7cab023c0edbbecd8acf59bc57",
+  "kit": "0.1.10",
+  "kit_commit": "d6319bd61fee5bc9850067c0627c2f004485bc7a",
+  "kit_sha256": "7424ef031cf1b31a02a167cdefe3db714d3ead446067906a533fe1c832965d35",
   "playwright": "1.64.1",
-  "archive_sha256": "8e3c13be4b4347655059ce9c099bd21911f9f4df11bd6978e0f19bb82a974b75",
-  "manifest_sha256": "9d7c03cfe9b52016b71f9d82669fa90ac4d16900d1666a48f35671bb6c245817"
+  "archive_sha256": "fb4eb0826541d7e7a218ce9f1f58d07b4f1a978862efbaea6ccefb0c5b50e42e",
+  "manifest_sha256": "c297308fef9349dd9725091370876f45183a78fa51351d5ccd2420c6fd242a60"
 }

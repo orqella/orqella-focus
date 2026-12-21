@@ -16,7 +16,8 @@ test("chooser, node-only peer, restart, changed grants and independent profiles"
   assert.equal((await (await fetch(peer.origin)).json()).code, "dashboard_disabled");
   const hub = await machine(t, { peer, machineId: "desk", secondCard: true, permissions: ["storage"] });
   const browser = await launch(t);
-  const page = await browser.newPage({ viewport: { width: 390, height: 840 } });
+  const context = await browser.newContext({ viewport: { width: 390, height: 840 } });
+  const page = await context.newPage();
   page.setDefaultTimeout(10000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.name));
@@ -30,8 +31,20 @@ test("chooser, node-only peer, restart, changed grants and independent profiles"
   install(hub);
   await goto(remote);
   await sample(page, 2);
-  assert.equal(new URL(page.url()).search, "");
+  assert.equal(page.url(), hub.origin + remote);
+  await page.locator("#shortcuts").click();
+  assert.equal(await page.getByLabel("Browser bookmark").inputValue(), page.url());
+  assert.equal(await page.locator("#desktopLink").inputValue(), "orqella://module/sample?hub=desk&node=peer");
+  await page.getByRole("button", { name: "Copy link", exact: true }).click();
+  await page.locator("#linkStatus").filter({ hasText: /copied|selected/ }).waitFor();
+  await page.keyboard.press("Escape");
+  const fresh = await page.context().newPage();
+  await fresh.goto(page.url());
+  await sample(fresh, 2);
+  await fresh.close();
   await page.reload();
+  await sample(page, 2);
+  await goto("/");
   await official(page);
   for (const query of ["focus=sample&focus=unknown", "focus=sample&focusNode=peer",
     "focus=sample&focusHub=other", "focus=sample&path=private"]) {
@@ -87,6 +100,7 @@ test("chooser, node-only peer, restart, changed grants and independent profiles"
   assert.equal(writes, 1);
   await peer.stop();
   await page.getByText(/disconnected.*Keeping/).waitFor({ timeout: 30000 });
+  await page.locator("#shortcuts").waitFor({ state: "hidden" });
   assert.equal(await draft.getAttribute("data-draft"), "unsent");
   t.diagnostic("Grant change required review; peer outage preserved the draft");
   await peer.restart();
@@ -139,6 +153,7 @@ test("checked settings, trusted folder selection and same-version replacement", 
   assert.equal(await view.evaluate(() => orqella.context.config.caption), "Updated");
   assert.ok((await page.request.post(`${path}/install`, { headers, data: { path: join(hub.home, "sample") } })).ok());
   await page.getByText(/Installation changed/).waitFor();
+  await page.locator("#shortcuts").waitFor({ state: "hidden" });
   assert.equal(await view.getAttribute("data-draft"), "preserved");
   await page.goto(hub.origin);
   await page.getByText(/Installation, publisher or permissions changed/).waitFor();
@@ -218,20 +233,60 @@ test("official dashboard opens a page in the independent shell", {
   assert.equal(await page.evaluate(() => OrqellaShell.descriptor.product.id), "io.orqella.focus");
 });
 
+test("Desktop without native creation can copy a bound link without exposing its gateway", { timeout: 30000 }, async t => {
+  const hub = await machine(t, { machineId: "desk" });
+  install(hub);
+  const page = await (await launch(t)).newPage();
+  await hub.unlock(page, "/__orqella/recovery");
+  await page.locator("#install").waitFor();
+  await page.addInitScript(() => {
+    if (window === top) Object.defineProperty(window, "OrqellaClient", {
+      value: Object.freeze({ version: 1, client: "desktop" }),
+    });
+  });
+  await page.goto(hub.origin + "/?focus=sample");
+  await sample(page, 1);
+  await page.locator("#shortcuts").click();
+  assert.equal(await page.locator("#desktopLink").inputValue(), "orqella://module/sample?hub=desk&node=local");
+  assert.equal(await page.locator("#bookmark").count(), 0);
+  await page.getByText(/Update Desktop to create/).waitFor();
+});
+
 test("Connect binds the page, SDK and recovery to one live tab", {
   skip: !process.env.ORQELLA_CONNECT_SITE || !manifest.connect_report, timeout: 90000,
 }, async t => {
   const browser = await launch(t);
-  await verifyConnect({ machine, browser, manifest, fixture: t, site: process.env.ORQELLA_CONNECT_SITE,
+  const peer = await machine(t, { machineId: "remote", version: "2.0.0" });
+  await verifyConnect({ machine: (t, options) => machine(t, { ...options, peer }), browser, manifest,
+    fixture: t, site: process.env.ORQELLA_CONNECT_SITE,
     path: archive, scenario(name, run) { t.diagnostic(name); return run(); },
     async recover(shell) {
       await shell.locator("button[data-page=sample]").click();
-      await sample(shell, 1);
+      await shell.locator("[data-node=peer]").click();
+      await sample(shell, 2);
+      const page = shell.locator("body").page();
+      const bookmarks = await shell.locator("body").evaluate(() => !!OrqellaClient.setFocusTarget);
+      if (bookmarks) {
+        const url = new URL(page.url());
+        assert.equal(url.pathname, "/connect/");
+        assert.deepEqual(Object.fromEntries(url.searchParams), {
+          hub: "https://studio:9443", focus: "sample", focusHub: "studio", focusNode: "peer",
+        });
+        await shell.locator("#shortcuts").click();
+        assert.equal(await shell.locator("#bookmark").inputValue(), url.href);
+        await page.keyboard.press("Escape");
+        const transport = await shell.locator("body").evaluate(() => OrqellaClient.transportId);
+        await page.reload();
+        await sample(shell, 2);
+        assert.equal(page.url(), url.href);
+        assert.notEqual(await shell.locator("body").evaluate(() => OrqellaClient.transportId), transport);
+      }
       await shell.locator("#menu").click();
       const link = shell.locator("#switcher a[href*='/__orqella/recovery']");
       link.page().once("dialog", dialog => dialog.accept());
       await link.click();
       await shell.locator("#products").waitFor();
+      assert.equal(new URL(page.url()).search, "");
     },
   });
 });
