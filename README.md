@@ -238,8 +238,8 @@ bash scripts/candidate.sh "$work"
 bash tests/release.sh
 ```
 
-[Release pins](release.json) identify the signed 0.28.0 daemon and
-**Shell Kit 0.1.10**. `inputs.sh` verifies both downloads with the official
+[Release pins](release.json) identify the signed 0.28.1 daemon and
+**Shell Kit 0.1.11**. `inputs.sh` verifies both downloads with the official
 SLH-DSA key and checks the Connect fixture from the pinned Kit commit.
 The seven `web/runtime/` files
 are byte-for-byte copies from that archive, under [MIT](LICENSE) (see

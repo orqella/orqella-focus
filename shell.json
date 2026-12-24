@@ -8,8 +8,8 @@
     "sdk": 1,
     "broker": 1
   },
-  "version": "0.2.0",
-  "build": { "builder": "Orqella Focus", "kit": "0.1.10" },
+  "version": "0.2.1",
+  "build": { "builder": "Orqella Focus", "kit": "0.1.11" },
   "api_min": "1.1",
   "api_max": "1.1"
 }
