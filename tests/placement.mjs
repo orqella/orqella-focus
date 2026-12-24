@@ -34,6 +34,9 @@ test("chooser, node-only peer, restart, changed grants and independent profiles"
   assert.equal(page.url(), hub.origin + remote);
   await page.locator("#shortcuts").click();
   assert.equal(await page.getByLabel("Browser bookmark").inputValue(), page.url());
+  assert.match(await page.locator("#options").innerText(), /Share menu.*bookmark/);
+  assert.doesNotMatch(await page.locator("#options").innerText(), /Ctrl\+D/);
+  assert.equal(await page.locator("#options a").getAttribute("href"), "https://orqella.io/docs/#/guides/home-screen");
   assert.equal(await page.locator("#desktopLink").inputValue(), "orqella://module/sample?hub=desk&node=peer");
   await page.getByRole("button", { name: "Copy link", exact: true }).click();
   await page.locator("#linkStatus").filter({ hasText: /copied|selected/ }).waitFor();
@@ -41,6 +44,10 @@ test("chooser, node-only peer, restart, changed grants and independent profiles"
   const fresh = await page.context().newPage();
   await fresh.goto(page.url());
   await sample(fresh, 2);
+  await fresh.locator("#menu").click();
+  fresh.once("dialog", dialog => dialog.accept());
+  await fresh.locator("#usual").click();
+  await official(fresh);
   await fresh.close();
   await page.reload();
   await sample(page, 2);

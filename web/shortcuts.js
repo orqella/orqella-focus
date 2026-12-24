@@ -51,9 +51,18 @@ export function createShortcuts(adapter, info, resolve) {
       return;
     }
     report("");
+    const touch = matchMedia("(pointer: coarse), (max-width: 540px)").matches;
     if (links.browser) {
+      if (touch) {
+        add(options, "p", "Use the browser’s Share menu to add a bookmark, or copy this link. Open it in a signed-in browser.");
+        add(options, "p", "For a separate Home Screen icon, open this app on the same computer in Orqella Mobile and choose Add to Home Screen. Review the label before approving.");
+        const guide = add(options, "a", "Mobile icon setup and recovery");
+        guide.href = "https://orqella.io/docs/#/guides/home-screen";
+        guide.target = "_blank";
+        guide.rel = "noopener noreferrer";
+      }
       copyField("bookmark", "Browser bookmark", links.browser, "Copy link");
-      add(options, "p", "Bookmark the address bar with Ctrl+D or ⌘D on Mac.");
+      if (!touch) add(options, "p", "Bookmark the address bar with Ctrl+D or ⌘D on Mac.");
     } else if (adapter.client === "connect") {
       add(options, "p", "Reconnect with the latest Connect and an HTTPS Serve address to get a browser bookmark.");
     }

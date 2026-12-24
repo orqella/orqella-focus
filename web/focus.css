@@ -69,6 +69,8 @@ form label small { display: block; margin-top: .25rem; }
 @media (pointer: coarse) { button { min-height: 44px; } }
 @media (max-width: 540px) {
   dialog { padding: .9rem; }
+  button, #options a, nav a { min-height: 44px; }
+  #options a, nav a { display: inline-flex; align-items: center; }
   header { flex-wrap: wrap; }
   header #status:not(:empty) { order: 2; width: 100%; white-space: normal; }
   #menu { flex: 1; justify-content: start; }
